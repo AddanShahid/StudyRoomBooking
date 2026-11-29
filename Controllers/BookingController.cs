@@ -195,7 +195,7 @@ namespace StudyRoomBooking.Controllers
             {
                 ModelState.AddModelError(
                     "",
-                    "Det oppstod en feil ved lagring av bookingen.");
+                    "Could not save booking.");
 
                 ViewBag.SearchDate = booking.Date;
                 ViewBag.SearchStartTime = booking.StartTime;
@@ -309,7 +309,7 @@ namespace StudyRoomBooking.Controllers
             {
                 ModelState.AddModelError(
                     "",
-                    "Det oppstod en feil ved oppdatering av bookingen.");
+                    "Could not update booking.");
 
                 await LoadRoomOptions(booking.RoomId);
 
@@ -382,7 +382,7 @@ namespace StudyRoomBooking.Controllers
             if (!await _bookingRepository.Delete(id))
             {
                 return Problem(
-                    "Det oppstod en feil ved sletting av bookingen.");
+                    "Could not delete booking.");
             }
 
             _logger.LogInformation(
