@@ -90,6 +90,44 @@ namespace StudyRoomBooking.DAL
                     room4.Equipment.Add(hdmi);
             }
 
+            // Create example bookings if the database has none.
+            if (!context.Bookings.Any() && room1 != null && room2 != null && room4 != null)
+            {
+                context.Bookings.AddRange(
+                    new Booking
+                    {
+                        StudentName = "Kari Nordmann",
+                        RoomId = room1.Id,
+                        Subject = "ITPE3200",
+                        Topic = "Exam preparation",
+                        Date = DateTime.Today.AddDays(2),
+                        StartTime = new TimeOnly(10, 0),
+                        EndTime = new TimeOnly(12, 0)
+                    },
+                    new Booking
+                    {
+                        StudentName = "Ola Hansen",
+                        RoomId = room2.Id,
+                        Subject = "DATA1700",
+                        Topic = "Group project",
+                        Date = DateTime.Today.AddDays(3),
+                        StartTime = new TimeOnly(13, 0),
+                        EndTime = new TimeOnly(15, 0)
+                    },
+                    new Booking
+                    {
+                        StudentName = "student@oslomet.no",
+                        RoomId = room4.Id,
+                        Subject = "ITPE3200",
+                        Topic = "Sprint planning",
+                        Date = DateTime.Today.AddDays(5),
+                        StartTime = new TimeOnly(9, 0),
+                        EndTime = new TimeOnly(11, 0)
+                    }
+                );
+                context.SaveChanges();
+            }
+
             // Add example participants if the example bookings exist.
             var bookings = context.Bookings
                 .Include(b => b.Participations)
@@ -117,7 +155,7 @@ namespace StudyRoomBooking.DAL
             }
 
             context.SaveChanges();
-    }    
+        }
         // Creates the roles Admin and Student, and one test user for each role.
         // Must run after Seed(), because the database tables must exist first.
         public static async Task SeedUsersAsync(IApplicationBuilder app)
@@ -158,6 +196,6 @@ namespace StudyRoomBooking.DAL
                 await userManager.AddToRoleAsync(user, role);
             }
         }
-        
+
     }
 }
