@@ -11,55 +11,57 @@ namespace SubApp2.Api.Controllers;
 public class RoomsController : ControllerBase
 {
     private readonly IRoomRepository _roomRepository;
+    private readonly ILogger<RoomsController> _logger;
 
-    public RoomsController(IRoomRepository roomRepository)
+    public RoomsController(IRoomRepository roomRepository, ILogger<RoomsController> logger)
     {
         _roomRepository = roomRepository;
+        _logger = logger;
     }
 
-    
-[HttpGet]
-public async Task<ActionResult<IEnumerable<RoomDto>>> GetRooms(
-    [FromQuery] int? minCapacity,
-    [FromQuery] string? location)
-{
-    var rooms = await _roomRepository.GetAll();
 
-    if (rooms == null)
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<RoomDto>>> GetRooms(
+        [FromQuery] int? minCapacity,
+        [FromQuery] string? location)
     {
-        return StatusCode(500, "Could not load rooms.");
-    }
+        var rooms = await _roomRepository.GetAll();
 
-    if (minCapacity.HasValue && minCapacity.Value < 1)
-    {
-        return BadRequest("Minimum capacity must be at least 1.");
-    }
-
-    var locationFilter = location?.Trim();
-
-    var roomDtos = rooms
-        .Where(room =>
-            (!minCapacity.HasValue || room.Capacity >= minCapacity.Value) &&
-            (string.IsNullOrWhiteSpace(locationFilter) ||
-             room.Location.Contains(
-                 locationFilter,
-                 StringComparison.OrdinalIgnoreCase)))
-        .Select(room => new RoomDto
+        if (rooms == null)
         {
-            Id = room.Id,
-            Name = room.Name,
-            Location = room.Location,
-            Capacity = room.Capacity,
-            Description = room.Description,
-            HasWhiteboard = room.HasWhiteboard,
-            HasScreen = room.HasScreen,
-            OpeningTime = room.OpeningTime,
-            ClosingTime = room.ClosingTime
-        })
-        .ToList();
+            return StatusCode(500, "Could not load rooms.");
+        }
 
-    return Ok(roomDtos);
-}
+        if (minCapacity.HasValue && minCapacity.Value < 1)
+        {
+            return BadRequest("Minimum capacity must be at least 1.");
+        }
+
+        var locationFilter = location?.Trim();
+
+        var roomDtos = rooms
+            .Where(room =>
+                (!minCapacity.HasValue || room.Capacity >= minCapacity.Value) &&
+                (string.IsNullOrWhiteSpace(locationFilter) ||
+                 room.Location.Contains(
+                     locationFilter,
+                     StringComparison.OrdinalIgnoreCase)))
+            .Select(room => new RoomDto
+            {
+                Id = room.Id,
+                Name = room.Name,
+                Location = room.Location,
+                Capacity = room.Capacity,
+                Description = room.Description,
+                HasWhiteboard = room.HasWhiteboard,
+                HasScreen = room.HasScreen,
+                OpeningTime = room.OpeningTime,
+                ClosingTime = room.ClosingTime
+            })
+            .ToList();
+
+        return Ok(roomDtos);
+    }
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<RoomDto>> GetRoom(int id)
@@ -140,7 +142,7 @@ public async Task<ActionResult<IEnumerable<RoomDto>>> GetRooms(
             OpeningTime = room.OpeningTime,
             ClosingTime = room.ClosingTime
         };
-
+        _logger.LogInformation("[RoomsController] Admin opprettet rom {Id} ({Name})", room.Id, room.Name);
         return CreatedAtAction(
             nameof(GetRoom),
             new { id = room.Id },
@@ -191,6 +193,7 @@ public async Task<ActionResult<IEnumerable<RoomDto>>> GetRooms(
             return StatusCode(500, "Could not update room.");
         }
 
+        _logger.LogInformation("[RoomsController] Admin oppdaterte rom {Id} ({Name})", id, room.Name);
         return NoContent();
     }
     [Authorize(Roles = "Admin")]
@@ -210,7 +213,7 @@ public async Task<ActionResult<IEnumerable<RoomDto>>> GetRooms(
         {
             return StatusCode(500, "Could not delete room.");
         }
-
+        _logger.LogInformation("[RoomsController] Admin slettet rom {Id} ({Name})", id, room.Name);
         return NoContent();
     }
 

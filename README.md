@@ -10,7 +10,7 @@ Eksamensprosjekt i ITPE3200 Webapplikasjoner, 2026H. Oppgave 1: Study Room Booki
 | Subapp 2 | ASP.NET 10 Web API + React (TypeScript) | ~30 % |
 | Dokumentasjon | 2000–5000 ord, etter kursets mal (PDF) | ~30 % |
 
-Vi leverer én zip med begge appene (uten `bin`, `obj`, `node_modules` og `dist`) og én PDF med dokumentasjonen.
+Vi leverer en zip med begge appene med dokumentasjonen og inkldert PDF-en med dokumentasjonen (uten `bin`, `obj`, `node_modules` og `dist`).
 
 ---
 

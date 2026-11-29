@@ -14,13 +14,16 @@ public class BookingsController : ControllerBase
 {
     private readonly IBookingRepository _bookingRepository;
     private readonly IRoomRepository _roomRepository;
+    private readonly ILogger<BookingsController> _logger;
 
     public BookingsController(
         IBookingRepository bookingRepository,
-        IRoomRepository roomRepository)
+        IRoomRepository roomRepository,
+        ILogger<BookingsController> logger)
     {
         _bookingRepository = bookingRepository;
         _roomRepository = roomRepository;
+        _logger = logger;
     }
 
     [HttpGet]
@@ -107,158 +110,166 @@ public class BookingsController : ControllerBase
     }
     [Authorize]
     [HttpPost]
-public async Task<ActionResult<BookingDto>> CreateBooking(CreateBookingDto dto)
-{
-    var email = User.FindFirstValue(ClaimTypes.Email);
+    public async Task<ActionResult<BookingDto>> CreateBooking(CreateBookingDto dto)
+    {
+        var email = User.FindFirstValue(ClaimTypes.Email);
 
         if (string.IsNullOrWhiteSpace(email) || email.Length > 60)
             return Forbid();
 
         var booking = new Booking
-    {
-        StudentName = email,
-        RoomId = dto.RoomId,
-        Subject = dto.Subject.Trim(),
-        Topic = dto.Topic,
-        Date = dto.Date.Date,
-        StartTime = dto.StartTime,
-        EndTime = dto.EndTime
-    };
+        {
+            StudentName = email,
+            RoomId = dto.RoomId,
+            Subject = dto.Subject.Trim(),
+            Topic = dto.Topic,
+            Date = dto.Date.Date,
+            StartTime = dto.StartTime,
+            EndTime = dto.EndTime
+        };
 
-    var validationResults = new List<ValidationResult>();
-    var validationContext = new ValidationContext(booking);
+        var validationResults = new List<ValidationResult>();
+        var validationContext = new ValidationContext(booking);
 
-    if (!Validator.TryValidateObject(
-        booking, validationContext, validationResults, true))
-    {
-        return BadRequest(validationResults.Select(r => r.ErrorMessage));
+        if (!Validator.TryValidateObject(
+            booking, validationContext, validationResults, true))
+        {
+            return BadRequest(validationResults.Select(r => r.ErrorMessage));
+        }
+
+        var room = await _roomRepository.GetById(booking.RoomId);
+
+        if (room == null)
+        {
+            return BadRequest("The selected room does not exist.");
+        }
+
+        var overlap = await _bookingRepository.FindOverlap(booking);
+
+        if (overlap != null)
+        {
+            return Conflict("The room is already booked at this time.");
+        }
+
+        var success = await _bookingRepository.Create(booking);
+
+        if (!success)
+        {
+            return StatusCode(500, "Could not create booking.");
+        }
+
+        var bookingDto = new BookingDto
+        {
+            Id = booking.Id,
+            StudentName = booking.StudentName,
+            RoomId = booking.RoomId,
+            Subject = booking.Subject,
+            Topic = booking.Topic,
+            Date = booking.Date,
+            StartTime = booking.StartTime,
+            EndTime = booking.EndTime
+        };
+
+        _logger.LogInformation("[BookingsController] {User} opprettet booking {Id}", email, booking.Id);
+        return CreatedAtAction(
+            nameof(GetBooking),
+            new { id = booking.Id },
+            bookingDto
+        );
     }
-
-    var room = await _roomRepository.GetById(booking.RoomId);
-
-    if (room == null)
+    [Authorize]
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> UpdateBooking(
+        int id, CreateBookingDto dto)
     {
-        return BadRequest("The selected room does not exist.");
-    }
+        var booking = await _bookingRepository.GetById(id);
 
-    var overlap = await _bookingRepository.FindOverlap(booking);
+        if (booking == null)
+        {
+            return NotFound($"Booking with ID {id} was not found.");
+        }
 
-    if (overlap != null)
-    {
-        return Conflict("The room is already booked at this time.");
-    }
 
-    var success = await _bookingRepository.Create(booking);
-
-    if (!success)
-    {
-        return StatusCode(500, "Could not create booking.");
-    }
-
-    var bookingDto = new BookingDto
-    {
-        Id = booking.Id,
-        StudentName = booking.StudentName,
-        RoomId = booking.RoomId,
-        Subject = booking.Subject,
-        Topic = booking.Topic,
-        Date = booking.Date,
-        StartTime = booking.StartTime,
-        EndTime = booking.EndTime
-    };
-
-    return CreatedAtAction(
-        nameof(GetBooking),
-        new { id = booking.Id },
-        bookingDto
-    );
-}
-[Authorize]
-[HttpPut("{id:int}")]
-public async Task<IActionResult> UpdateBooking(
-    int id, CreateBookingDto dto)
-{
-    var booking = await _bookingRepository.GetById(id);
-
-    if (booking == null)
-    {
-        return NotFound($"Booking with ID {id} was not found.");
-    }
-
-    
-    if (!User.IsInRole("Admin") &&
-            !string.Equals(
-                booking.StudentName,
-                User.FindFirstValue(ClaimTypes.Email),
-                StringComparison.OrdinalIgnoreCase))
+        if (!User.IsInRole("Admin") &&
+                !string.Equals(
+                    booking.StudentName,
+                    User.FindFirstValue(ClaimTypes.Email),
+                    StringComparison.OrdinalIgnoreCase))
+        {
+            _logger.LogWarning("[BookingsController] {User} prøvde å endre booking {Id} som tilhører en annen", User.FindFirstValue(ClaimTypes.Email), id);
             return Forbid();
+        }
 
         booking.RoomId = dto.RoomId;
-    booking.Subject = dto.Subject.Trim();
-    booking.Topic = dto.Topic;
-    booking.Date = dto.Date.Date;
-    booking.StartTime = dto.StartTime;
-    booking.EndTime = dto.EndTime;
+        booking.Subject = dto.Subject.Trim();
+        booking.Topic = dto.Topic;
+        booking.Date = dto.Date.Date;
+        booking.StartTime = dto.StartTime;
+        booking.EndTime = dto.EndTime;
 
-    var validationResults = new List<ValidationResult>();
-    var validationContext = new ValidationContext(booking);
+        var validationResults = new List<ValidationResult>();
+        var validationContext = new ValidationContext(booking);
 
-    if (!Validator.TryValidateObject(
-        booking, validationContext, validationResults, true))
-    {
-        return BadRequest(validationResults.Select(r => r.ErrorMessage));
+        if (!Validator.TryValidateObject(
+            booking, validationContext, validationResults, true))
+        {
+            return BadRequest(validationResults.Select(r => r.ErrorMessage));
+        }
+
+        var room = await _roomRepository.GetById(booking.RoomId);
+
+        if (room == null)
+        {
+            return BadRequest("The selected room does not exist.");
+        }
+
+        var overlap = await _bookingRepository.FindOverlap(booking);
+
+        if (overlap != null)
+        {
+            return Conflict("The room is already booked at this time.");
+        }
+
+        var success = await _bookingRepository.Update(booking);
+
+        if (!success)
+        {
+            return StatusCode(500, "Could not update booking.");
+        }
+
+        _logger.LogInformation("[BookingsController] {User} oppdaterte booking {Id}", User.FindFirstValue(ClaimTypes.Email), id);
+        return NoContent();
     }
 
-    var room = await _roomRepository.GetById(booking.RoomId);
-
-    if (room == null)
+    [Authorize]
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteBooking(int id)
     {
-        return BadRequest("The selected room does not exist.");
-    }
+        var booking = await _bookingRepository.GetById(id);
 
-    var overlap = await _bookingRepository.FindOverlap(booking);
+        if (booking == null)
+        {
+            return NotFound($"Booking with ID {id} was not found.");
+        }
 
-    if (overlap != null)
-    {
-        return Conflict("The room is already booked at this time.");
-    }
-
-    var success = await _bookingRepository.Update(booking);
-
-    if (!success)
-    {
-        return StatusCode(500, "Could not update booking.");
-    }
-
-    return NoContent();
-}
-
-[Authorize]
-[HttpDelete("{id:int}")]
-public async Task<IActionResult> DeleteBooking(int id)
-{
-    var booking = await _bookingRepository.GetById(id);
-
-    if (booking == null)
-    {
-        return NotFound($"Booking with ID {id} was not found.");
-    }
-
-    if (!User.IsInRole("Admin") &&
-            !string.Equals(
-                booking.StudentName,
-                User.FindFirstValue(ClaimTypes.Email),
-                StringComparison.OrdinalIgnoreCase))
+        if (!User.IsInRole("Admin") &&
+                !string.Equals(
+                    booking.StudentName,
+                    User.FindFirstValue(ClaimTypes.Email),
+                    StringComparison.OrdinalIgnoreCase))
+        {
+            _logger.LogWarning("[BookingsController] {User} prøvde å slette booking {Id} som tilhører en annen", User.FindFirstValue(ClaimTypes.Email), id);
             return Forbid();
-
+        }
         var success = await _bookingRepository.Delete(id);
 
-    if (!success)
-    {
-        return StatusCode(500, "Could not delete booking.");
-    }
+        if (!success)
+        {
+            return StatusCode(500, "Could not delete booking.");
+        }
 
-    return NoContent();
-}
+        _logger.LogInformation("[BookingsController] {User} slettet booking {Id}", User.FindFirstValue(ClaimTypes.Email), id);
+        return NoContent();
+    }
 
 }
