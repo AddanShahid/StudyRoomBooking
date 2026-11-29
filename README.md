@@ -10,11 +10,11 @@ Eksamensprosjekt i ITPE3200 Webapplikasjoner, 2026H. Oppgave 1: Study Room Booki
 | Subapp 2 | ASP.NET 10 Web API + React (TypeScript) | ~30 % |
 | Dokumentasjon | 2000–5000 ord, etter kursets mal (PDF) | ~30 % |
 
-Vi leverer en zip med begge appene med dokumentasjonen og inkldert PDF-en med dokumentasjonen (uten `bin`, `obj`, `node_modules` og `dist`).
+Vi leverer en zip med begge appene med dokumentasjonen, inkldert PDF-en og (uten `bin`, `obj`, `node_modules` og `dist`).
 
 ---
 
-## Status (27.11)
+## Status (29.11)
 
 
 | Krav | Subapp 1 (MVC) | Subapp 2 (API + React) |
@@ -33,7 +33,7 @@ Vi leverer en zip med begge appene med dokumentasjonen og inkldert PDF-en med do
 | Enhetstester | ✅ 15 skrevet, resultater ikke verifisert | – |
 | API-servicelag | – | ✅ services/ |
 | Design og UX | ✅ | ✅ |
-| Dokumentasjon | ⚠️ Pågår | ⚠️ Pågår |
+| Dokumentasjon | ✅ / ✅ |
 
 
 ---
@@ -49,7 +49,7 @@ Vi leverer en zip med begge appene med dokumentasjonen og inkldert PDF-en med do
 
 **Domeneregler på serveren:**
 - ✅ Ingen overlappende bookinger i samme rom.
-- ✅ En booking kan vare maks 4 timer, innenfor åpningstid 08–22.
+- ✅ En booking kan vare maks 4 timer, innenfor åpningstid 08–16.
 - ✅ Man kan ikke booke tilbake i tid eller mer enn 60 dager frem.
 - ✅ Antall deltakere kan ikke overstige rommets kapasitet (sjekkes i API-et).
 - ✅ Samme student kan ikke bli med i samme booking to ganger.
