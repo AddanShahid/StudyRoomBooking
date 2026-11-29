@@ -143,6 +143,11 @@ public class BookingsController : ControllerBase
         {
             return BadRequest("The selected room does not exist.");
         }
+        
+        if (booking.StartTime < room.OpeningTime || booking.EndTime > room.ClosingTime)
+        {
+            return BadRequest($"{room.Name} is only open from {room.OpeningTime:HH:mm} to {room.ClosingTime:HH:mm}.");
+        }
 
         var overlap = await _bookingRepository.FindOverlap(booking);
 
@@ -221,6 +226,11 @@ public class BookingsController : ControllerBase
         if (room == null)
         {
             return BadRequest("The selected room does not exist.");
+        }
+
+        if (booking.StartTime < room.OpeningTime || booking.EndTime > room.ClosingTime)
+        {
+            return BadRequest($"{room.Name} is only open from {room.OpeningTime:HH:mm} to {room.ClosingTime:HH:mm}.");
         }
 
         var overlap = await _bookingRepository.FindOverlap(booking);

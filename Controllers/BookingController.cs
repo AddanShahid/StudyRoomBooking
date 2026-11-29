@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using StudyRoomBooking.DAL;
 using StudyRoomBooking.Models;
+using System.ComponentModel.DataAnnotations;
 
 namespace StudyRoomBooking.Controllers
 {
@@ -165,6 +166,12 @@ namespace StudyRoomBooking.Controllers
             // The logged-in user owns the booking
             booking.StudentName = User.Identity!.Name!;
             ModelState.Remove(nameof(Booking.StudentName));
+
+            // Check the booking rules again (past time, max 4 hours, opening hours)
+            foreach (var result in booking.Validate(new ValidationContext(booking)))
+            {
+                ModelState.AddModelError(result.MemberNames.FirstOrDefault() ?? "", result.ErrorMessage!);
+            }
             await ValidateRoomAndOverlap(booking);
 
             if (!ModelState.IsValid)
@@ -232,7 +239,7 @@ namespace StudyRoomBooking.Controllers
 
                 return NotFound();
             }
-            
+
             if (!CanModify(booking))
             {
                 _logger.LogWarning("{User} prøvde å redigere booking {BookingId} uten tilgang.", User.Identity?.Name, id);
@@ -279,6 +286,11 @@ namespace StudyRoomBooking.Controllers
             booking.StudentName = existing.StudentName;
             ModelState.Remove(nameof(Booking.StudentName));
 
+            // Check the booking rules again (past time, max 4 hours, opening hours)
+            foreach (var result in booking.Validate(new ValidationContext(booking)))
+            {
+                ModelState.AddModelError(result.MemberNames.FirstOrDefault() ?? "", result.ErrorMessage!);
+            }
 
             await ValidateRoomAndOverlap(booking);
 
@@ -303,7 +315,7 @@ namespace StudyRoomBooking.Controllers
 
                 return View(booking);
             }
-            
+
 
             _logger.LogInformation(
                 "Booking {BookingId} ble oppdatert.",
@@ -334,7 +346,7 @@ namespace StudyRoomBooking.Controllers
 
                 return NotFound();
             }
-                 if (!CanModify(booking))
+            if (!CanModify(booking))
             {
                 _logger.LogWarning("{User} prøvde å slette booking {BookingId} uten tilgang.", User.Identity?.Name, id);
                 return Forbid();
@@ -379,7 +391,7 @@ namespace StudyRoomBooking.Controllers
 
             return RedirectToAction(nameof(Index));
         }
-                // Only the owner of the booking or an admin can edit or delete it
+        // Only the owner of the booking or an admin can edit or delete it
         private bool CanModify(Booking booking)
         {
             return User.IsInRole("Admin") ||
@@ -395,11 +407,23 @@ namespace StudyRoomBooking.Controllers
                 return;
             }
 
-            if (await _roomRepository.GetById(booking.RoomId) == null)
+            var room = await _roomRepository.GetById(booking.RoomId);
+
+            if (room == null)
             {
                 ModelState.AddModelError(
                     nameof(Booking.RoomId),
                     "The chosen room does not exist.");
+
+                return;
+            }
+
+            // The booking must be inside the room's own opening hours
+            if (booking.StartTime < room.OpeningTime || booking.EndTime > room.ClosingTime)
+            {
+                ModelState.AddModelError(
+                    nameof(Booking.StartTime),
+                    $"{room.Name} is only open from {room.OpeningTime:HH:mm} to {room.ClosingTime:HH:mm}.");
 
                 return;
             }
@@ -447,7 +471,9 @@ namespace StudyRoomBooking.Controllers
                 .ToHashSet();
 
             return rooms
-                .Where(room => !bookedRoomIds.Contains(room.Id))
+                .Where(room => !bookedRoomIds.Contains(room.Id) &&
+                               room.OpeningTime <= startTime &&
+                               room.ClosingTime >= endTime)
                 .ToList();
         }
 

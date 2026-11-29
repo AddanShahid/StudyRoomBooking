@@ -1,10 +1,11 @@
-
 @model StudyRoomBooking.Models.Booking
 
 @{
     ViewData["Title"] = "Create Booking";
     var rooms = ViewBag.Rooms as List<StudyRoomBooking.Models.Room>
                 ?? new List<StudyRoomBooking.Models.Room>();
+    TimeOnly? selectedStart = ViewBag.SearchStartTime;
+    TimeOnly? selectedEnd = ViewBag.SearchEndTime;
 }
 
 <h1>Create Booking</h1>
@@ -17,25 +18,38 @@
         <h4>1. Finn ledige rom</h4>
 
         <form asp-action="Create" method="get">
+            <p class="form-text">
+                Velg en tid mellom 08:00 og 16:00. En booking kan vare i opptil 4 timer, og du kan booke inntil 60 dager
+                frem i tid.
+            </p>
             <div class="mb-3">
                 <label class="form-label">Dato</label>
                 <input type="date" name="date" class="form-control"
                        value="@(ViewBag.SearchDate == null ? "" : ((DateTime)ViewBag.SearchDate).ToString("yyyy-MM-dd"))"
-                       required />
+                       min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                       max="@DateTime.Today.AddDays(60).ToString("yyyy-MM-dd")" required />
             </div>
 
             <div class="mb-3">
                 <label class="form-label">Fra klokkeslett</label>
-                <input type="time" name="startTime" class="form-control"
-                       value="@(ViewBag.SearchStartTime == null ? "" : ((TimeOnly)ViewBag.SearchStartTime).ToString("HH:mm"))"
-                       required />
+                <select name="startTime" class="form-select" required>
+                    <option value="">Velg tid</option>
+                    @for (var t = new TimeOnly(8, 0); t < new TimeOnly(16, 0); t = t.AddMinutes(30))
+                    {
+                        <option value="@t.ToString("HH:mm")" selected="@(selectedStart == t)">@t.ToString("HH:mm")</option>
+                    }
+                </select>
             </div>
 
             <div class="mb-3">
                 <label class="form-label">Til klokkeslett</label>
-                <input type="time" name="endTime" class="form-control"
-                       value="@(ViewBag.SearchEndTime == null ? "" : ((TimeOnly)ViewBag.SearchEndTime).ToString("HH:mm"))"
-                       required />
+                <select name="endTime" class="form-select" required>
+                    <option value="">Velg tid</option>
+                    @for (var t = new TimeOnly(8, 30); t <= new TimeOnly(16, 0); t = t.AddMinutes(30))
+                    {
+                        <option value="@t.ToString("HH:mm")" selected="@(selectedEnd == t)">@t.ToString("HH:mm")</option>
+                    }
+                </select>
             </div>
 
             <button type="submit" class="btn btn-primary">
@@ -55,8 +69,7 @@
             {
                 <form asp-action="Create" method="post">
 
-                    <div asp-validation-summary="All"
-                         class="text-danger"></div>
+                    <div asp-validation-summary="All" class="text-danger"></div>
 
                     <div class="mb-3">
                         <label asp-for="RoomId">Velg rom</label>
@@ -69,15 +82,13 @@
                                 </option>
                             }
                         </select>
-                        <span asp-validation-for="RoomId"
-                              class="text-danger"></span>
+                        <span asp-validation-for="RoomId" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">
                         <label asp-for="Subject">Fag</label>
                         <input asp-for="Subject" class="form-control" />
-                        <span asp-validation-for="Subject"
-                              class="text-danger"></span>
+                        <span asp-validation-for="Subject" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">
@@ -85,12 +96,9 @@
                         <input asp-for="Topic" class="form-control" />
                     </div>
 
-                    <input type="hidden" asp-for="Date"
-                           value="@Model.Date.ToString("yyyy-MM-dd")" />
-                    <input type="hidden" asp-for="StartTime"
-                           value="@Model.StartTime.ToString("HH:mm")" />
-                    <input type="hidden" asp-for="EndTime"
-                           value="@Model.EndTime.ToString("HH:mm")" />
+                    <input type="hidden" asp-for="Date" value="@Model.Date.ToString("yyyy-MM-dd")" />
+                    <input type="hidden" asp-for="StartTime" value="@Model.StartTime.ToString("HH:mm")" />
+                    <input type="hidden" asp-for="EndTime" value="@Model.EndTime.ToString("HH:mm")" />
 
                     <p>
                         <strong>Dato:</strong>
