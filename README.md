@@ -23,7 +23,7 @@ Vi leverer en zip med begge appene med dokumentasjonen, inkldert PDF-en og (uten
 | 3 domene-entiteter med CRUD | ✅ Room, Booking, Equipment | ✅ Room, Booking, Participation |
 | N:M-relasjon | ✅ Room–Equipment | ✅ Delt datamodell |
 | Kompleks domeneregel | ✅ Ingen dobbeltbooking | ✅ Dobbeltbooking, dobbel påmelding og kapasitet |
-| Repository + DAL, async/await | ⚠️ Equipment bruker DbContext direkte | ✅ Gjenbruker DAL |
+| Repository + DAL, async/await | ✅ | ✅ Gjenbruker DAL | ✅ Gjenbruker DAL |
 | Validering på klient og server | ✅ | ✅ |
 | Feilhåndtering og logging | ✅ | ✅ |
 | ViewModels / DTOs | ✅ ViewModels | ✅ DTOs |

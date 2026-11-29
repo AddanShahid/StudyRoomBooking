@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using StudyRoomBooking.Data;
+using StudyRoomBooking.DAL;
 using StudyRoomBooking.Models;
 using StudyRoomBooking.ViewModels;
+
 
 namespace StudyRoomBooking.Controllers
 {
@@ -10,30 +11,35 @@ namespace StudyRoomBooking.Controllers
     [Authorize(Roles = "Admin")]
     public class EquipmentController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IEquipmentRepository _equipmentRepository;
         private readonly ILogger<EquipmentController> _logger;
 
-        public EquipmentController(ApplicationDbContext context, ILogger<EquipmentController> logger)
+        public EquipmentController(IEquipmentRepository equipmentRepository, ILogger<EquipmentController> logger)
         {
-            _context = context;
             _logger = logger;
+            _equipmentRepository = equipmentRepository;
         }
 
         // Viser alt utstyr
         [AllowAnonymous]
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            var equipment = _context.Equipments
-                .Select(e => new EquipmentViewModel
-                {
-                    Id = e.Id,
-                    Name = e.Name,
-                    Description = e.Description,
-                })
-                .ToList();
+            var equipment = await _equipmentRepository.GetAll();
+            if (equipment == null)
+            {
+                _logger.LogError("[EquipmentController] Kunne ikke hente utstyr");
+                return Problem("Could not load equipment.");
+            }
+
+            var viewModels = equipment.Select(e => new EquipmentViewModel
+            {
+                Id = e.Id,
+                Name = e.Name,
+                Description = e.Description
+            }).ToList();
 
             _logger.LogInformation("[EquipmentController] Henter alt utstyr");
-            return View(equipment);
+            return View(viewModels);
         }
 
         // Opprette utstyr
@@ -45,7 +51,7 @@ namespace StudyRoomBooking.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create([Bind("Name,Description")] Equipment equipment)
+        public async Task<IActionResult> Create([Bind("Name,Description")] Equipment equipment)
         {
             if (!ModelState.IsValid)
             {
@@ -53,8 +59,11 @@ namespace StudyRoomBooking.Controllers
                 return View(equipment);
             }
 
-            _context.Equipments.Add(equipment);
-            _context.SaveChanges();
+            if (!await _equipmentRepository.Create(equipment))
+            {
+                ModelState.AddModelError("", "Could not save the equipment.");
+                return View(equipment);
+            }
 
             _logger.LogInformation("[EquipmentController] Utstyr {Name} opprettet", equipment.Name);
             return RedirectToAction(nameof(Index));
@@ -62,9 +71,9 @@ namespace StudyRoomBooking.Controllers
 
         // Redigere utstyr
         [HttpGet]
-        public IActionResult Edit(int id)
+        public async Task<IActionResult> Edit(int id)
         {
-            var equipment = _context.Equipments.Find(id);
+            var equipment = await _equipmentRepository.GetById(id);
 
             if (equipment == null)
             {
@@ -77,7 +86,7 @@ namespace StudyRoomBooking.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(int id, [Bind("Id,Name,Description")] Equipment equipment)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Description")] Equipment equipment)
         {
             if (id != equipment.Id)
                 return NotFound();
@@ -88,8 +97,11 @@ namespace StudyRoomBooking.Controllers
                 return View(equipment);
             }
 
-            _context.Equipments.Update(equipment);
-            _context.SaveChanges();
+            if (!await _equipmentRepository.Update(id, equipment))
+            {
+                ModelState.AddModelError("", "Could not update the equipment.");
+                return View(equipment);
+            }
 
             _logger.LogInformation("[EquipmentController] Utstyr {Id} oppdatert", id);
             return RedirectToAction(nameof(Index));
@@ -97,9 +109,9 @@ namespace StudyRoomBooking.Controllers
 
         // Slette utstyr
         [HttpGet]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id)
         {
-            var equipment = _context.Equipments.Find(id);
+            var equipment = await _equipmentRepository.GetById(id);
 
             if (equipment == null)
             {
@@ -111,9 +123,9 @@ namespace StudyRoomBooking.Controllers
 
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public IActionResult DeleteConfirmed(int id)
+        public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var equipment = _context.Equipments.Find(id);
+            var equipment = await _equipmentRepository.GetById(id);
 
             if (equipment == null)
             {
@@ -121,8 +133,11 @@ namespace StudyRoomBooking.Controllers
                 return NotFound();
             }
 
-            _context.Equipments.Remove(equipment);
-            _context.SaveChanges();
+            if (!await _equipmentRepository.Delete(id))
+            {
+                return Problem("Could not delete the equipment.");
+            }
+
             _logger.LogInformation("[EquipmentController] Utstyr {Id} slettet", id);
             return RedirectToAction(nameof(Index));
         }
