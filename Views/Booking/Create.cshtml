@@ -15,15 +15,15 @@
 <div class="row">
     <div class="col-md-6">
 
-        <h4>1. Finn ledige rom</h4>
+        <h4>1. Find available rooms</h4>
 
         <form asp-action="Create" method="get">
             <p class="form-text">
-                Velg en tid mellom 08:00 og 16:00. En booking kan vare i opptil 4 timer, og du kan booke inntil 60 dager
-                frem i tid.
+                Choose a time between 08:00 and 16:00. A booking can last up to 4 hours, and you can book up to 60 days
+                in advance.
             </p>
             <div class="mb-3">
-                <label class="form-label">Dato</label>
+                <label class="form-label">Date</label>
                 <input type="date" name="date" class="form-control"
                        value="@(ViewBag.SearchDate == null ? "" : ((DateTime)ViewBag.SearchDate).ToString("yyyy-MM-dd"))"
                        min="@DateTime.Today.ToString("yyyy-MM-dd")"
@@ -31,9 +31,9 @@
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Fra klokkeslett</label>
+                <label class="form-label">Start time</label>
                 <select name="startTime" class="form-select" required>
-                    <option value="">Velg tid</option>
+                    <option value="">Select a time</option>
                     @for (var t = new TimeOnly(8, 0); t < new TimeOnly(16, 0); t = t.AddMinutes(30))
                     {
                         <option value="@t.ToString("HH:mm")" selected="@(selectedStart == t)">@t.ToString("HH:mm")</option>
@@ -42,9 +42,9 @@
             </div>
 
             <div class="mb-3">
-                <label class="form-label">Til klokkeslett</label>
+                <label class="form-label">End time</label>
                 <select name="endTime" class="form-select" required>
-                    <option value="">Velg tid</option>
+                    <option value="">Select a time</option>
                     @for (var t = new TimeOnly(8, 30); t <= new TimeOnly(16, 0); t = t.AddMinutes(30))
                     {
                         <option value="@t.ToString("HH:mm")" selected="@(selectedEnd == t)">@t.ToString("HH:mm")</option>
@@ -53,7 +53,7 @@
             </div>
 
             <button type="submit" class="btn btn-primary">
-                Finn ledige rom
+                Find available rooms
             </button>
         </form>
 
@@ -63,7 +63,7 @@
              ViewBag.SearchStartTime != null &&
              ViewBag.SearchEndTime != null)
         {
-            <h4>2. Opprett booking</h4>
+            <h4>2. Create Booking</h4>
 
             @if (rooms.Any())
             {
@@ -72,13 +72,13 @@
                     <div asp-validation-summary="All" class="text-danger"></div>
 
                     <div class="mb-3">
-                        <label asp-for="RoomId">Velg rom</label>
+                        <label asp-for="RoomId">Select room</label>
                         <select asp-for="RoomId" class="form-select">
-                            <option value="">Velg et rom</option>
+                            <option value="">Select a room</option>
                             @foreach (var room in rooms)
                             {
                                 <option value="@room.Id">
-                                    @room.Name (Kapasitet: @room.Capacity)
+                                    @room.Name (Capacity: @room.Capacity)
                                 </option>
                             }
                         </select>
@@ -86,13 +86,13 @@
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="Subject">Fag</label>
+                        <label asp-for="Subject">Subject</label>
                         <input asp-for="Subject" class="form-control" />
                         <span asp-validation-for="Subject" class="text-danger"></span>
                     </div>
 
                     <div class="mb-3">
-                        <label asp-for="Topic">Tema (valgfritt)</label>
+                        <label asp-for="Topic">Topic (optional)</label>
                         <input asp-for="Topic" class="form-control" />
                     </div>
 
@@ -101,29 +101,29 @@
                     <input type="hidden" asp-for="EndTime" value="@Model.EndTime.ToString("HH:mm")" />
 
                     <p>
-                        <strong>Dato:</strong>
+                        <strong>Date:</strong>
                         @Model.Date.ToString("dd.MM.yyyy")
                         <br />
-                        <strong>Tid:</strong>
+                        <strong>Time:</strong>
                         @Model.StartTime.ToString("HH:mm") -
                         @Model.EndTime.ToString("HH:mm")
                     </p>
 
                     <button type="submit" class="btn btn-success">
-                        Opprett booking
+                        Create booking
                     </button>
                 </form>
             }
             else
             {
                 <p class="text-danger">
-                    Ingen ledige rom på valgt tidspunkt.
+                    No rooms available at the selected time.
                 </p>
             }
         }
 
         <a asp-action="Index" class="btn btn-secondary mt-3">
-            Tilbake til bookinger
+            Back to bookings
         </a>
 
     </div>

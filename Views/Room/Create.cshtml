@@ -1,46 +1,46 @@
 @model StudyRoomBooking.Models.Room
 
 @{
-    ViewData["Title"] = "Opprett rom";
+    ViewData["Title"] = "Create Room";
 }
 
-<h1>Opprett nytt rom</h1>
+<h1>Create New Room</h1>
 
 <form asp-action="Create" method="post">
 
     <div class="mb-3">
-        <label asp-for="Name">Romnavn</label>
+        <label asp-for="Name">Room name</label>
         <input asp-for="Name" class="form-control" />
         <span asp-validation-for="Name" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="Location">Lokasjon</label>
+        <label asp-for="Location">Location</label>
         <input asp-for="Location" class="form-control" />
     </div>
 
     <div class="mb-3">
-        <label asp-for="Capacity">Kapasitet</label>
+        <label asp-for="Capacity">Capacity</label>
         <input asp-for="Capacity" type="number" min="1" class="form-control" />
     </div>
 
     <div class="mb-3">
-        <label asp-for="Description">Beskrivelse</label>
+        <label asp-for="Description">Description</label>
         <textarea asp-for="Description" class="form-control"></textarea>
     </div>
 
     <div class="mb-3">
-        <label asp-for="OpeningTime">Åpningstid</label>
+        <label asp-for="OpeningTime">Opening time</label>
         <input asp-for="OpeningTime" type="time" class="form-control" />
     </div>
 
     <div class="mb-3">
-        <label asp-for="ClosingTime">Stengetid</label>
+        <label asp-for="ClosingTime">Closing time</label>
         <input asp-for="ClosingTime" type="time" class="form-control" />
     </div>
 
     <div class="mb-3">
-        <label class="form-label">Tilgjengelig utstyr</label>
+        <label class="form-label">Available equipment</label>
 
         @if (ViewBag.Equipments != null)
         {
@@ -60,8 +60,8 @@
         }
     </div>
 
-    <button type="submit" class="btn btn-primary">Opprett rom</button>
+    <button type="submit" class="btn btn-primary">Create Room</button>
 
-    <a asp-action="Index" class="btn btn-secondary">Tilbake</a>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
 
 </form>

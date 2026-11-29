@@ -14,14 +14,14 @@
     <table class="table table-striped mt-3">
         <thead>
             <tr>
-                <th>Navn</th>
-                <th>Lokasjon</th>
-                <th>Kapasitet</th>
-                <th>Utstyr</th>
-                <th>Beskrivelse</th>
-                <th>Åpningstid</th>
-                <th>Tilgjengelighet</th>
-                <th>Handlinger</th>
+                <th>Name</th>
+                <th>Location</th>
+                <th>Capacity</th>
+                <th>Equipment</th>
+                <th>Description</th>
+                <th>Opening hours</th>
+                <th>Availability</th>
+                <th>Actions</th>
             </tr>
         </thead>
 
@@ -43,7 +43,7 @@
                         }
                         else
                         {
-                            <span class="text-muted">Ikke registrert</span>
+                            <span class="text-muted">Not registered</span>
                         }
                     </td>
 
@@ -62,24 +62,24 @@
 
                             if (start >= end)
                             {
-                                <span class="text-danger">Ugyldig tidspunkt</span>
+                                <span class="text-danger">Invalid time</span>
                             }
                             else if (start < room.OpeningTime || end > room.ClosingTime)
                             {
-                                <span class="text-muted">Stengt</span>
+                                <span class="text-muted">Closed</span>
                             }
                             else if (bookedRooms.Contains(room.Name))
                             {
-                                <span class="text-danger">Opptatt</span>
+                                <span class="text-danger">Booked</span>
                             }
                             else
                             {
-                                <span class="text-success">Ledig</span>
+                                <span class="text-success">Available</span>
                             }
                         }
                         else
                         {
-                            <span class="text-success">Velg tidspunkt</span>
+                            <span class="text-success">Select a time</span>
                         }
                     </td>
 
@@ -97,7 +97,7 @@
                            asp-action="Delete"
                            asp-route-id="@room.Id"
                            class="btn btn-sm btn-danger">
-                            Slett
+                            Delete
                         </a>
                         }
                     </td>

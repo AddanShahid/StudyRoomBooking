@@ -2,13 +2,13 @@
 @model StudyRoomBooking.Models.Room
 
 @{
-    ViewData["Title"] = "Endre rom";
+    ViewData["Title"] = "Edit Room";
 
     var equipments = ViewBag.Equipments as List<StudyRoomBooking.Models.Equipment>
                      ?? new List<StudyRoomBooking.Models.Equipment>();
 }
 
-<h1>Endre rom</h1>
+<h1>Edit Room</h1>
 
 <hr />
 
@@ -20,28 +20,28 @@
             <input type="hidden" asp-for="Id" />
 
             <div class="mb-3">
-                <label asp-for="Name" class="form-label">Romnavn</label>
+                <label asp-for="Name" class="form-label">Room name</label>
                 <input asp-for="Name" class="form-control" />
                 <span asp-validation-for="Name" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="Location" class="form-label">Plassering</label>
+                <label asp-for="Location" class="form-label">Location</label>
                 <input asp-for="Location" class="form-control" />
             </div>
 
             <div class="mb-3">
-                <label asp-for="Capacity" class="form-label">Kapasitet</label>
+                <label asp-for="Capacity" class="form-label">Capacity</label>
                 <input asp-for="Capacity" type="number" class="form-control" />
             </div>
 
             <div class="mb-3">
-                <label asp-for="Description" class="form-label">Beskrivelse</label>
+                <label asp-for="Description" class="form-label">Description</label>
                 <textarea asp-for="Description" class="form-control"></textarea>
             </div>
 
             <div class="mb-3">
-                <label asp-for="OpeningTime" class="form-label">Åpningstid</label>
+                <label asp-for="OpeningTime" class="form-label">Opening time</label>
                 <input type="time"
                        name="OpeningTime"
                        class="form-control"
@@ -49,14 +49,14 @@
             </div>
 
             <div class="mb-3">
-                <label asp-for="ClosingTime" class="form-label">Stengetid</label>
+                <label asp-for="ClosingTime" class="form-label">Closing time</label>
                 <input type="time"
                        name="ClosingTime"
                        class="form-control"
                        value="@Model.ClosingTime.ToString("HH:mm")" />
             </div>
 
-            <h5>Utstyr</h5>
+            <h5>Equipment</h5>
 
             @foreach (var equipment in equipments)
             {
@@ -74,11 +74,11 @@
             }
 
             <button type="submit" class="btn btn-primary mt-3">
-                Lagre endringer
+                Save changes
             </button>
 
             <a asp-action="Index" class="btn btn-secondary mt-3">
-                Avbryt
+                Cancel
             </a>
 
         </form>

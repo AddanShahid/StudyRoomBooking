@@ -5,13 +5,13 @@
     ViewData["Title"] = "Equipment";
 }
 
-<h1>Utstyrsoversikt</h1>
+<h1>Equipment Overview</h1>
 @if (User.IsInRole("Admin"))
 {
 <a asp-controller="Equipment"
    asp-action="Create"
    class="btn btn-primary">
-    Legg til utstyr
+    Add Equipment
 </a>
 }
 
