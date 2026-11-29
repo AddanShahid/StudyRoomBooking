@@ -37,14 +37,14 @@ namespace StudyRoomBooking.Controllers
 
             if (bookings == null)
             {
-                return Problem("Kunne ikke hente bookinger.");
+                return Problem("Could not load bookings.");
             }
 
             var rooms = await _roomRepository.GetAll();
 
             if (rooms == null)
             {
-                return Problem("Kunne ikke hente rom.");
+                return Problem("Could not load rooms.");
             }
 
             ViewBag.Rooms = rooms.ToList();

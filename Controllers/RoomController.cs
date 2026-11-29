@@ -80,7 +80,7 @@ namespace StudyRoomBooking.Controllers
                 {
                     ModelState.AddModelError(
                         "",
-                        "Sluttid må være etter starttid.");
+                        "End time must be after start time.");
                 }
                 else
                 {
