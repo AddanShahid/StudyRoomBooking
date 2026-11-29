@@ -36,7 +36,7 @@ namespace StudyRoomBooking.Controllers
 
             if (rooms == null)
             {
-                return Problem("Det oppstod en feil ved henting av rommene.");
+                return Problem("Could not load rooms.");
             }
 
             var roomList = rooms.ToList();
@@ -89,7 +89,7 @@ namespace StudyRoomBooking.Controllers
                     if (bookings == null)
                     {
                         return Problem(
-                            "Det oppstod en feil ved henting av bookinger.");
+                            "Could not load bookings.");
                     }
 
                     var bookedRoomIds = bookings
@@ -149,7 +149,7 @@ namespace StudyRoomBooking.Controllers
             {
                 ModelState.AddModelError(
                     "",
-                    "Det oppstod en feil ved lagring av rommet.");
+                    "Could not save room.");
 
                 return View(room);
             }
@@ -212,7 +212,7 @@ namespace StudyRoomBooking.Controllers
             {
                 ModelState.AddModelError(
                     "",
-                    "Det oppstod en feil ved oppdatering av rommet.");
+                    "Could not update room.");
 
                 return View(room);
             }
@@ -267,7 +267,7 @@ namespace StudyRoomBooking.Controllers
             if (!await _roomRepository.Delete(id))
             {
                 return Problem(
-                    "Det oppstod en feil ved sletting av rommet.");
+                    "Could not delete room.");
             }
 
             _logger.LogInformation(
