@@ -10,7 +10,7 @@ Eksamensprosjekt i ITPE3200 Webapplikasjoner, 2026H. Oppgave 1: Study Room Booki
 | Subapp 2 | ASP.NET 10 Web API + React (TypeScript) | ~30 % |
 | Dokumentasjon | 2000–5000 ord, etter kursets mal (PDF) | ~30 % |
 
-Vi leverer en zip med begge appene med dokumentasjonen, inkldert PDF-en og (uten `bin`, `obj`, `node_modules` og `dist`).
+Vi leverer en zip med begge appene med dokumentasjonen, inkludert PDF-en og (uten `bin`, `obj`, `node_modules` og `dist`).
 
 ---
 
@@ -23,17 +23,17 @@ Vi leverer en zip med begge appene med dokumentasjonen, inkldert PDF-en og (uten
 | 3 domene-entiteter med CRUD | ✅ Room, Booking, Equipment | ✅ Room, Booking, Participation |
 | N:M-relasjon | ✅ Room–Equipment | ✅ Delt datamodell |
 | Kompleks domeneregel | ✅ Ingen dobbeltbooking | ✅ Dobbeltbooking, dobbel påmelding og kapasitet |
-| Repository + DAL, async/await | ✅ | ✅ Gjenbruker DAL | ✅ Gjenbruker DAL |
+| Repository + DAL, async/await | ✅ | ✅ Gjenbruker DAL | 
 | Validering på klient og server | ✅ | ✅ |
 | Feilhåndtering og logging | ✅ | ✅ |
 | ViewModels / DTOs | ✅ ViewModels | ✅ DTOs |
 | Søk og filtrering | ✅ Booking og Room | ✅ API og React |
 | Conditional rendering | ✅ | ✅ |
 | Autentisering og autorisasjon | ✅ Identity og roller | ✅ JWT og roller |
-| Enhetstester | ✅ 15 skrevet, resultater ikke verifisert | – |
+| Enhetstester | ✅ 15 skrevet, alle består | – |
 | API-servicelag | – | ✅ services/ |
 | Design og UX | ✅ | ✅ |
-| Dokumentasjon | ✅ / ✅ |
+| Dokumentasjon | ✅ | ✅ |
 
 
 ---
