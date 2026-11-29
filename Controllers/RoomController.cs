@@ -123,24 +123,6 @@ namespace StudyRoomBooking.Controllers
                 }).ToList());
         }
 
-        public async Task<IActionResult> Details(int? id)
-        {
-            if (id == null)
-            {
-                _logger.LogWarning("Details ble kalt uten rom-ID.");
-                return NotFound();
-            }
-
-            var room = await _roomRepository.GetById(id.Value);
-
-            if (room == null)
-            {
-                _logger.LogWarning("Fant ikke rom med ID {RoomId}.", id);
-                return NotFound();
-            }
-
-            return View(room);
-        }
 
         [Authorize(Roles = "Admin")]
         public IActionResult Create()
